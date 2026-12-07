@@ -18,3 +18,16 @@
 #undef HB_NO_VAR
 #undef HB_NO_NAME
 #undef HB_NO_OUTLINE
+
+/* NOTHING WRITABLE (docs/Fonts.md 4.1; hirav/hb-hirav-pure.hh, hirav/harfbuzz-hirav.cc): one copy of HarfBuzz serves
+ * every process. Two of its globals are named before any header declares them, so these come first:
+ *
+ *   _hb_CrapPool  the scratch HarfBuzz writes out-of-range stores into (hb-null.hh): each process's own, in its
+ *                 block. hb-null.hh's `extern uint64_t _hb_CrapPool[N]` so declares a function returning a pointer
+ *                 to the array, which Crap () calls; harfbuzz-hirav.cc defines it (and turns hb-static.cc's
+ *                 definition into an unused constant).
+ *   endchar_str   a pointer the subsetter alone reads (hb-cff-interp-common.hh, hb-static.cc), never written: a
+ *                 function so declared, never defined (nothing this build compiles calls it), and hb-static.cc's
+ *                 definition an unused constant. */
+#define _hb_CrapPool (*hirav_hb_crap_pool ())
+#define endchar_str (*hirav_hb_endchar_str ())
